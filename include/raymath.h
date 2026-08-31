@@ -45,6 +45,9 @@ Matrix* createMatrix(double* data, short dimension);
 void deleteMatrix(Matrix* m);
 double getM(Matrix* m, int x, int y);
 int equalsMatrix(Matrix* m1, Matrix* m2);
-inline int calculateFlatIndex(int x, int y, int dimension);
+int calculateFlatIndex(int x, int y, int dimension);
+Matrix* transpose(Matrix* m);
+Matrix* multiplyMatrix(Matrix* m1, Matrix* m2);
+Tuple* multiplyByTuple(Matrix* m, Tuple* t);
 
 #endif

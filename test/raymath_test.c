@@ -1,6 +1,6 @@
 #include <CUnit/Basic.h>
 #include <CUnit/CUnit.h>
-#include "raymath.c"
+#include "../src/raymath.c"
 
 void test_addTuple(void)
 {
@@ -258,6 +258,73 @@ void test_equalsMatrix2()
     deleteMatrix(m2);
 }
 
+void test_transpose1()
+{
+    double* data = create4x4Data();
+    Matrix* m1 = createMatrix(data, 4);
+    Matrix* m2 = transpose(m1);
+    CU_ASSERT(doubleEquals(m1->data[0], m2->data[0]));
+    CU_ASSERT(doubleEquals(m1->data[1], m2->data[4]));
+    free(m1);
+    free(m2);
+}
+
+void test_multiplyMatrix()
+{
+    double* data1 = malloc(16*sizeof(double));
+    double tmpData[] = {1.0, 2.0, 3.0, 4.0,
+        5.0, 6.0, 7.0, 8.0,
+        9.0, 8.0, 7.0, 6.0,
+        5.0, 4.0, 3.0, 2.0};
+    memcpy(data1, tmpData, 16*sizeof(double));
+    Matrix* m1 = createMatrix(data1, 4);
+
+    double* data2 = malloc(16*sizeof(double));
+    double tmpData2[] = {-2.0, 1.0, 2.0, 3.0,
+        3.0, 2.0, 1.0, -1.0,
+        4.0, 3.0, 6.0, 5.0,
+        1.0, 2.0, 7.0, 8.0};
+    memcpy(data2, tmpData2, 16*sizeof(double));
+    Matrix* m2 = createMatrix(data2, 4);
+
+    double* expectedData = malloc(16*sizeof(double));
+    double tmpData3[] = {20.0, 22.0, 50.0, 48.0,
+        44.0, 54.0, 114.0, 108.0,
+        40.0, 58.0, 110.0, 102.0,
+        16.0, 26.0, 46.0, 42.0};
+    memcpy(expectedData, tmpData3, 16*sizeof(double));
+    Matrix* expected = createMatrix(expectedData, 4);
+
+    Matrix* actual = multiplyMatrix(m1, m2);
+    CU_ASSERT(equalsMatrix(actual, expected));
+    free(actual);
+    free(expected);
+    free(m2);
+    free(m1);
+}
+
+void test_multiplyByTuple()
+{
+    double* data1 = malloc(16*sizeof(double));
+    double tmpData[] = {1.0, 2.0, 3.0, 4.0,
+        2.0, 4.0, 4.0, 2.0,
+        8.0, 6.0, 4.0, 1.0,
+        0.0, 0.0, 0.0, 1.0};
+    memcpy(data1, tmpData, 16*sizeof(double));
+    Matrix* m1 = createMatrix(data1, 4);
+
+    Tuple* t = createTuple(1.0, 2.0, 3.0, 1.0);
+    Tuple* expected = createTuple(18.0, 24.0, 33.0, 1.0);
+    Tuple* actual = multiplyByTuple(m1, t);
+
+    CU_ASSERT(equalsTuple(actual, expected));
+
+    free(m1);
+    free(t);
+    free(expected);
+    free(actual);
+}
+
 int main()
 {
     CU_initialize_registry();
@@ -287,7 +354,10 @@ int main()
     CU_add_test(matrixSuite, "Test of createMatrix", test_createMatrix);
     CU_add_test(matrixSuite, "Test of getM", test_getM);
     CU_add_test(matrixSuite, "Test of equalsMatrix", test_equalsMatrix1);
-    //CU_add_test(matrixSuite, "Test of equalsMatrix", test_equalsMatrix2);
+    CU_add_test(matrixSuite, "Test of equalsMatrix", test_equalsMatrix2);
+    CU_add_test(matrixSuite, "Test of transpose", test_transpose1);
+    CU_add_test(matrixSuite, "Test of multiplyMatrix", test_multiplyMatrix);
+    CU_add_test(matrixSuite, "Test of multiplyByTuple", test_multiplyByTuple);
 
     CU_basic_run_tests();
     CU_cleanup_registry();
